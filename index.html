@@ -3,156 +3,304 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Satwik Kotta, UCLA Anderson MSBA. Data, AI and business projects with live dashboards and code.">
-<title>Satwik Kotta Projects</title>
+<meta name="description" content="Satwik Kotta, UCLA Anderson MSBA (Dec 2027). Data science, data engineering and AI projects on unusual public data, each with a live dashboard, code, and what did not work.">
+<meta property="og:title" content="Satwik Kotta · data science and AI portfolio">
+<meta property="og:description" content="Projects on unusual public data, each led by the number that answers its question. UCLA Anderson MSBA, open to Summer 2027 internships.">
+<title>Satwik Kotta · Data science, data engineering and AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
-/* Layout: a single reading column of "findings" cards, each led by the number that matters, with a filter rail by theme */
+/*
+  Concept: an analyst's marked-up printout. Plain white paper, dense ink, and one tool:
+  the yellow highlighter, used only on the numbers that answer a question.
+  Display type is Anybody, a variable width grotesque, stretched wide for numbers and condensed for names.
+*/
 :root {
-  --bg: #edf1f4;
-  --surface: #ffffff;
-  --ink: #0f1c2a;
-  --muted: #536271;
-  --line: #d2dbe2;
-  --accent: #0a6a86;
-  --accent-soft: #dcecf1;
-  --warn: #8a5a12;
-  --warn-soft: #f6ecda;
-  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --paper: #ffffff;
+  --panel: #eef1f6;
+  --ink: #14161f;
+  --soft: #4d5566;
+  --rule: #d5dae3;
+  --blue: #2537e8;
+  --blue-wash: #e6e9ff;
+  --hl: #ffe14d;
+  --hl-ink: #14161f;
+  --miss: #a3261f;
+  --display: "Anybody", "Arial Narrow", sans-serif;
+  --body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b121a; --surface: #121c26; --ink: #e5edf2; --muted: #93a3b1; --line: #233240;
-    --accent: #62c3dc; --accent-soft: #15303a; --warn: #e2b36a; --warn-soft: #2e2416; color-scheme: dark;
+  :root {
+    --paper: #0f1222; --panel: #181c33; --ink: #eef0f7; --soft: #a5acc0; --rule: #2a3050;
+    --blue: #8c98ff; --blue-wash: #1f2550; --hl: #ffe14d; --hl-ink: #14161f; --miss: #ff8f86; color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #0b121a; --surface: #121c26; --ink: #e5edf2; --muted: #93a3b1; --line: #233240;
-  --accent: #62c3dc; --accent-soft: #15303a; --warn: #e2b36a; --warn-soft: #2e2416; color-scheme: dark;
-}
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0;
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.wrap { max-width: 1080px; margin: 0 auto; }
+a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-left)); }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 50; }
+.skip:focus { left: 8px; }
 
-/* Header */
-header.hero { padding-block: 56px 36px; display: grid; gap: 20px; border-bottom: 1px solid var(--line); }
-.eyebrow { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: 0.02em; }
-.eyebrow b { color: var(--accent); font-weight: 500; }
-h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 88px); line-height: 0.95; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
-.lede { font-size: clamp(18px, 2.3vw, 22px); max-width: 34ch; margin: 0; color: var(--ink); text-wrap: balance; }
-.lede em { font-style: normal; color: var(--accent); }
-.contact { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px; align-items: center; }
-.contact .mail { font-family: var(--mono); font-size: 14px; user-select: all; color: var(--ink); }
-.copy { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.copy:hover { border-color: var(--accent); }
-.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.facts li { font-size: 13.5px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); }
-.facts li strong { color: var(--ink); font-weight: 600; }
-
-/* Thesis */
-.thesis { padding-block: 34px 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 28px; align-items: start; }
-.thesis h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-.thesis p { margin: 0; color: var(--muted); max-width: 62ch; }
-
-/* Filters */
-.filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 18px 14px; display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.chip { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.chip .n { font-family: var(--mono); font-size: 12px; opacity: 0.7; margin-left: 4px; }
-
-/* Cards */
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-block: 24px 40px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.card .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.tag { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.when { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
-.card h3 { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.15; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-.q { margin: 0; color: var(--muted); font-size: 15px; }
-.figure { display: flex; gap: 14px; align-items: baseline; padding: 12px 14px; background: var(--accent-soft); border-radius: 8px; }
-.figure .num { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.figure .what { font-size: 14.5px; line-height: 1.4; min-width: 0; }
-.card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
-.miss { font-size: 14px; padding: 9px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--ink); }
-.miss b { color: var(--warn); font-weight: 600; }
-.stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
-.stack span { font-family: var(--mono); font-size: 12px; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
-.links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14.5px; font-weight: 500; }
-.links .none { color: var(--muted); font-weight: 400; }
-
-/* Experience */
-section.exp { padding-block: 8px 48px; border-top: 1px solid var(--line); }
-section.exp h2, .edu h2 { font-family: var(--display); font-weight: 700; font-size: 28px; margin: 32px 0 18px; letter-spacing: -0.01em; }
-.roles { display: grid; gap: 0; }
-.role { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; padding-block: 18px; border-top: 1px solid var(--line); }
-.role:first-child { border-top: 0; }
-.role .who { font-weight: 600; }
-.role .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); display: block; margin-top: 2px; }
-.role ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-.edu { padding-block: 0 56px; border-top: 1px solid var(--line); }
-.edu .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.edu .rows div { min-width: 0; }
-.edu p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
-footer { padding-block: 22px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; }
-
-@media (max-width: 760px) {
-  .grid, .edu .rows, .thesis { grid-template-columns: minmax(0, 1fr); }
-  .role { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  header.hero { padding-block: 36px 28px; }
+/* The highlighter. Painted behind text, slightly ragged, drawn once in the hero. */
+.hl {
+  background-image: linear-gradient(100deg, transparent 0.4%, var(--hl) 1.6%, var(--hl) 97%, transparent 99%);
+  background-repeat: no-repeat; background-size: 100% 74%; background-position: 0 72%;
+  color: var(--hl-ink); padding: 0 0.12em; margin: 0 -0.06em; border-radius: 0.12em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card { transition: border-color 0.15s ease, transform 0.15s ease; }
-  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .hero .hl { background-size: 0% 74%; animation: swipe 0.55s cubic-bezier(.6,.05,.25,1) forwards; }
+  .hero .finding:nth-child(2) .hl { animation-delay: .12s; }
+  .hero .finding:nth-child(3) .hl { animation-delay: .24s; }
+  .hero .finding:nth-child(4) .hl { animation-delay: .36s; }
+  .hero .finding:nth-child(5) .hl { animation-delay: .48s; }
+  .hero .finding:nth-child(6) .hl { animation-delay: .60s; }
+  @keyframes swipe { to { background-size: 100% 74%; } }
+}
+
+/* Top bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.bar .me { font-family: var(--display); font-stretch: 85%; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.bar nav { display: flex; gap: 22px; flex-wrap: wrap; }
+.bar nav a { color: var(--ink); text-decoration: none; }
+.bar nav a:hover { color: var(--blue); }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px color-mix(in srgb, #1f9d55 22%, transparent); }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; padding-block: 64px 56px; align-items: start; }
+.hero h1 {
+  font-family: var(--display); font-weight: 900; font-stretch: 78%;
+  font-size: clamp(64px, 11vw, 148px); line-height: 0.84; letter-spacing: -0.035em; margin: 0 0 28px;
+}
+.hero h1 span { display: block; }
+.pitch { font-size: clamp(20px, 2.2vw, 25px); line-height: 1.35; margin: 0 0 26px; max-width: 30ch; font-weight: 500; letter-spacing: -0.01em; }
+.creds { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 8px; font-size: 15.5px; }
+.creds li { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; }
+.creds li::before { content: ""; width: 12px; height: 2px; background: var(--ink); transform: translateY(-4px); }
+.creds b { font-weight: 700; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn {
+  font: inherit; font-weight: 600; font-size: 15.5px; display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 18px; border-radius: 4px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper);
+  text-decoration: none; cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+.phone { color: var(--soft); font-size: 15px; white-space: nowrap; }
+
+/* Findings sheet: the memorable thing */
+.sheet { border-top: 3px solid var(--ink); }
+.sheet .cap { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--soft); padding: 10px 0 4px; }
+.finding {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+  padding: 14px 0 13px; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit;
+}
+.finding .n { font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: clamp(30px, 3.2vw, 40px); line-height: 1; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.finding .t { font-size: 15px; line-height: 1.4; }
+.finding .t small { display: block; color: var(--soft); font-size: 13.5px; margin-top: 3px; }
+.finding:hover .t small, .finding:focus-visible .t small { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Proof strip */
+.proof { background: var(--ink); color: var(--paper); }
+.proof .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.proof div.item { padding: 26px 22px 26px 0; border-right: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); margin-right: 22px; }
+.proof div.item:last-child { border-right: 0; margin-right: 0; }
+.proof b { display: block; font-family: var(--display); font-weight: 800; font-stretch: 90%; font-size: 21px; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 6px; }
+.proof span { font-size: 14px; opacity: 0.78; }
+@media (prefers-color-scheme: dark) { .proof { background: var(--panel); color: var(--ink); } }
+
+/* Section heads */
+section { padding-block: 72px 8px; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: 28px; }
+h2 { font-family: var(--display); font-weight: 900; font-stretch: 80%; font-size: clamp(40px, 5.6vw, 72px); line-height: 0.9; letter-spacing: -0.03em; margin: 0; }
+.head p { margin: 0; color: var(--soft); max-width: 52ch; }
+
+/* Featured */
+.featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.feat.big { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 40px; align-items: start; }
+.feat.big .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.feat.big .miss { margin: 0; }
+.feat { border: 2px solid var(--ink); padding: 26px; display: flex; flex-direction: column; gap: 14px; min-width: 0; background: var(--paper); }
+.feat .kicker { font-size: 14px; color: var(--soft); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.feat .kicker .badge { background: var(--ink); color: var(--paper); padding: 1px 8px; border-radius: 3px; font-weight: 600; }
+.feat h3 { font-family: var(--display); font-weight: 800; font-stretch: 90%; font-size: clamp(26px, 2.8vw, 36px); line-height: 1; letter-spacing: -0.02em; margin: 0; }
+.feat .q { margin: 0; font-size: 16.5px; color: var(--soft); max-width: 58ch; }
+.feat .bign { font-family: var(--display); font-weight: 800; font-stretch: 130%; font-size: clamp(48px, 6vw, 80px); line-height: 1; letter-spacing: -0.04em; margin: 6px 0 0; }
+.feat .bigw { margin: 0; font-size: 16px; max-width: 46ch; }
+.feat ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+.feat.small .bign { font-size: clamp(40px, 4.4vw, 56px); }
+
+/* Lens */
+.lens { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); padding-block: 14px; margin-bottom: 8px; }
+.lens .row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.lens .lab { font-weight: 700; font-size: 15px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  font: inherit; font-size: 14.5px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink);
+}
+.seg button:hover { border-color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; cursor: pointer; user-select: none; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--miss); }
+.count { font-size: 14px; color: var(--soft); }
+
+/* Project index: rows, not cards */
+.index { list-style: none; margin: 0; padding: 0; }
+.p { border-bottom: 1px solid var(--rule); }
+.p.dim { opacity: 0.42; }
+.p.dim:hover, .p.dim:focus-within { opacity: 1; }
+.p > button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) 28px; gap: 24px; align-items: center; padding: 20px 4px;
+}
+.p > button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.p .ttl { font-family: var(--display); font-weight: 800; font-stretch: 88%; font-size: 23px; line-height: 1.1; letter-spacing: -0.015em; display: block; }
+.p .meta { display: block; font-size: 14px; color: var(--soft); margin-top: 4px; }
+.p .num { font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: 30px; letter-spacing: -0.03em; justify-self: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p .chev { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--rule); display: grid; place-items: center; font-size: 16px; transition: transform .2s ease; }
+.p > button[aria-expanded="true"] .chev { transform: rotate(45deg); border-color: var(--ink); }
+.p .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; padding: 2px 4px 26px; }
+.p .body[hidden] { display: none; }
+.p .q { margin: 0 0 10px; font-size: 16.5px; font-weight: 500; }
+.p .what { margin: 0 0 12px; color: var(--soft); }
+.p .body ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+.miss { border-left: 3px solid var(--miss); padding: 2px 0 2px 14px; font-size: 15px; margin: 0 0 14px; }
+.miss b { color: var(--miss); }
+.hide-miss .miss { display: none; }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.stack span { font-size: 13px; padding: 3px 9px; border-radius: 3px; background: var(--panel); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { font-size: 14.5px; font-weight: 600; padding: 7px 12px; border: 1.5px solid var(--ink); border-radius: 4px; color: var(--ink); text-decoration: none; }
+.links a:hover { background: var(--ink); color: var(--paper); }
+.links .none { color: var(--soft); font-size: 14.5px; }
+
+/* Experience */
+.roles { display: grid; gap: 0; border-top: 3px solid var(--ink); }
+.role { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.6fr); gap: 32px; padding-block: 26px; border-bottom: 1px solid var(--rule); }
+.role h3 { font-family: var(--display); font-weight: 800; font-stretch: 88%; font-size: 26px; letter-spacing: -0.015em; margin: 0 0 4px; line-height: 1.05; }
+.role .r { font-weight: 600; margin: 0; }
+.role .w { color: var(--soft); font-size: 14.5px; margin: 2px 0 0; }
+.role ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+
+/* Education and more */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.box { background: var(--panel); padding: 24px; border-radius: 4px; }
+.box h3 { font-family: var(--display); font-weight: 800; font-stretch: 88%; font-size: 24px; margin: 0 0 6px; letter-spacing: -0.015em; line-height: 1.1; }
+.box p { margin: 0; color: var(--soft); }
+.box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+/* Closing */
+.close { padding-block: 88px 40px; }
+.close h2 { font-size: clamp(44px, 7.5vw, 104px); max-width: 14ch; }
+.close .cta { margin-top: 30px; }
+footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; color: var(--soft); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (max-width: 900px) {
+  .hero, .head, .featured, .p .body, .role, .duo { grid-template-columns: minmax(0, 1fr); }
+  .hero { gap: 40px; padding-block: 40px; }
+  .feat.big { grid-template-columns: minmax(0, 1fr); }
+  .proof .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof div.item:nth-child(2) { border-right: 0; margin-right: 0; }
+  .bar nav { display: none; }
+  .toggle { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .p > button { grid-template-columns: minmax(0, 1fr) 28px; }
+  .p .num { grid-column: 1; justify-self: start; font-size: 26px; }
+  .p .chev { grid-row: 1; grid-column: 2; }
+  .finding { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .proof .wrap { grid-template-columns: minmax(0, 1fr); }
+  .proof div.item { border-right: 0; margin-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); }
 }
 </style>
-
-<style>html{color-scheme:light}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
+<a class="skip" href="#work">Skip to projects</a>
 <div class="wrap">
-  <header class="hero">
-    <div class="eyebrow">UCLA Anderson MSBA <b>·</b> Class of Dec 2027 <b>·</b> Los Angeles</div>
-    <h1>Satwik Kotta</h1>
-    <p class="lede">I build data and AI products, then I get people to <em>actually use them</em>.</p>
-    <div class="contact">
-      <span class="mail" id="mail">satwikkotta09@gmail.com</span>
-      <button class="copy" id="copyMail" type="button">Copy email</button>
-      <a href="https://www.linkedin.com/in/satwik-kotta/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://github.com/satwik-kotta" target="_blank" rel="noopener">GitHub</a>
-      <span>+1 (213) 284 9901</span>
-    </div>
-    <ul class="facts">
-      <li>Grading platform used by <strong>5+ schools</strong> and <strong>76+ teachers</strong></li>
-      <li>Restaurant grown from <strong>6 to 38</strong> staff</li>
-      <li><strong>83%</strong> coupon redemption across 80+ gyms</li>
-      <li>FinTech paper accepted at <strong>WPI FLAME 2026</strong></li>
-    </ul>
-  </header>
+  <div class="bar">
+    <a class="me" href="#">Satwik Kotta</a>
+    <span class="status">Open to Summer 2027 internships</span>
+    <nav aria-label="Sections"><a href="#featured">Featured</a><a href="#work">All projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+  </div>
 
-  <section class="thesis" aria-labelledby="thesis-h">
-    <h2 id="thesis-h">Results you can check, including the ones that did not work</h2>
-    <p>Almost every project here has a live dashboard or public code. Each one leads with the number that answers its question, and where something failed I say so on the card. A model that beat the baseline, a fancy model that did not, a test that I kept the default on. That is the kind of analysis I think a business can trust, whether a person or an agent is doing it.</p>
+  <header class="hero">
+    <div>
+      <h1><span>Satwik</span><span>Kotta</span></h1>
+      <p class="pitch">I find the number that answers the question, and I tell you when the answer is no.</p>
+      <ul class="creds">
+        <li><span><b>UCLA Anderson MS in Business Analytics</b>, Dec 2027, Dean's Role Scholarship</span></li>
+        <li><span><b>Data science, data engineering and AI agents</b>, in Python, SQL, Spark and R</span></li>
+        <li><span><b>Winner, UCLA MSBA Vibathon</b>, then presented at the DAMA LA conference</span></li>
+        <li><span>Shipped an LLM grading product used by <b>76+ teachers</b>, and run a restaurant of <b>38 staff</b></span></li>
+      </ul>
+      <div class="cta">
+        <a class="btn" href="mailto:satwikkotta09@gmail.com">Email me</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/satwik-kotta/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn ghost" href="https://github.com/satwik-kotta" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="sheet" aria-label="Headline findings from my projects">
+      <div class="cap"><span>Findings from my projects</span><span>Click one to open it</span></div>
+      <div id="findings"></div>
+    </div>
+  </header>
+</div>
+
+<div class="proof" aria-label="Recognition">
+  <div class="wrap">
+    <div class="item"><b>Vibathon winner</b><span>UCLA MSBA, with Project Marco Polo</span></div>
+    <div class="item"><b>Conference speaker</b><span>DAMA LA, at UCLA Anderson</span></div>
+    <div class="item"><b>2 thesis awards</b><span>IIM Ahmedabad Analytics for Impact, Anna University Best Predictive Modelling</span></div>
+    <div class="item"><b>Paper accepted</b><span>WPI FLAME FinTech Conference 2026</span></div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <section id="featured" aria-labelledby="feat-h">
+    <div class="head">
+      <h2 id="feat-h">Start here</h2>
+      <p>Three recent projects on public data that few people analyse. Each one has a live page you can explore and the full code.</p>
+    </div>
+    <div class="featured" id="featuredList"></div>
   </section>
 
-  <nav class="filters" aria-label="Filter projects by theme" id="filters"></nav>
+  <section id="work" aria-labelledby="work-h">
+    <div class="head">
+      <h2 id="work-h">All projects</h2>
+      <p>Pick the role you are hiring for and the closest matches move to the top. Every project leads with its key number. Open one for the details, the links, and what did not work.</p>
+    </div>
+    <div class="lens">
+      <div class="row">
+        <span class="lab" id="lensLab">Hiring for</span>
+        <div class="seg" role="group" aria-labelledby="lensLab" id="seg"></div>
+        <label class="toggle"><input type="checkbox" id="missToggle" checked> Show what did not work</label>
+      </div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="index" id="index"></ul>
+  </section>
 
-  <main class="grid" id="grid"></main>
-
-  <section class="exp" aria-labelledby="exp-h">
-    <h2 id="exp-h">Experience</h2>
+  <section id="experience" aria-labelledby="exp-h">
+    <div class="head">
+      <h2 id="exp-h">Experience</h2>
+      <p>A product I led from prototype to 76+ teachers, a manufacturing R&amp;D team, and a restaurant I still run.</p>
+    </div>
     <div class="roles">
       <div class="role">
-        <div><span class="who">Freethought Labs</span><span class="meta">Software Engineer Intern, Product Lead for Scan to Score · EdTech · Bangalore · May to Sep 2025 · <a href="scan-to-score/">Product case study</a></span></div>
+        <div><h3>Freethought Labs</h3><p class="r">Software Engineer Intern, product lead for Scan to Score</p><p class="w">EdTech, Bangalore, May to Sep 2025</p><p class="w"><a href="scan-to-score/">Read the product case study</a></p></div>
         <ul>
           <li>Led a team of 3 to build Scan to Score, an LLM grading platform now used by 5+ international schools and 76+ teachers. A survey of 50 teachers showed grading time fell 65%.</li>
           <li>Presented the platform to school directors and turned their requirements into features, including grading for any rubric and Google Classroom sync.</li>
@@ -161,16 +309,16 @@ footer { padding-block: 22px 40px; border-top: 1px solid var(--line); color: var
         </ul>
       </div>
       <div class="role">
-        <div><span class="who">Nanoloy</span><span class="meta">Data Science Intern · Manufacturing · Nagpur · May 2023 to Sep 2024</span></div>
+        <div><h3>Nanoloy</h3><p class="r">Data Science Intern</p><p class="w">Battery materials manufacturing, Nagpur, May 2023 to Sep 2024</p></div>
         <ul>
-          <li>Benchmarked BYD's battery production process against Nanoloy's own.</li>
-          <li>Worked with partners at Schrödinger to rank battery material candidates, cutting research time about 35%.</li>
           <li>Built Power BI and Tableau dashboards on my own initiative, adopted by 8 R&amp;D members. <a href="https://public.tableau.com/app/profile/satwik.kotta6143/viz/syntheticdata/BatteryMaterialsRDAnalyticssyntheticdata" target="_blank" rel="noopener">Synthetic data demo on Tableau</a></li>
+          <li>Worked with partners at Schrödinger to rank battery material candidates, cutting research time about 35%.</li>
           <li>Optimized SQL pipelines across PostgreSQL and SQLite, cutting query time 30%.</li>
+          <li>Benchmarked BYD's battery production process against Nanoloy's own.</li>
         </ul>
       </div>
       <div class="role">
-        <div><span class="who">Restaurant owner</span><span class="meta">Food business · Vijayawada · 2024 to now</span></div>
+        <div><h3>My restaurant</h3><p class="r">Owner</p><p class="w">Food business, Vijayawada, 2024 to now</p></div>
         <ul>
           <li>Ran a campaign at 80+ gyms with free samples and coupons that had a short redemption window. 83% of the coupons came back as sales.</li>
           <li>Grew the team from 6 to 38 and improved margins 9% by comparing supplier quotes and tracking ingredient prices.</li>
@@ -179,191 +327,267 @@ footer { padding-block: 22px 40px; border-top: 1px solid var(--line); color: var
     </div>
   </section>
 
-  <section class="edu" aria-labelledby="edu-h">
-    <h2 id="edu-h">Education</h2>
-    <div class="rows">
-      <div><strong>UCLA Anderson School of Management</strong><p>MS in Business Analytics, expected Dec 2027. Dean's Role Scholarship.</p></div>
-      <div><strong>FLAME University</strong><p>BS in Data Science and Economics, 2022 to 2026. Dean's List 2023. GRE 335.</p></div>
+  <section aria-labelledby="edu-h">
+    <div class="head"><h2 id="edu-h">Education</h2><p></p></div>
+    <div class="duo">
+      <div class="box"><h3>UCLA Anderson School of Management</h3><p>MS in Business Analytics, expected December 2027. Dean's Role Scholarship.</p></div>
+      <div class="box"><h3>FLAME University</h3><p>BS in Data Science and Economics, 2022 to 2026. Dean's List 2023. GRE 335. Thesis on CBDC sentiment won two national awards.</p></div>
+      <div class="box"><h3>Competitions</h3><ul><li>Won the UCLA MSBA Vibathon</li><li>Won 2 Kaggle competitions</li><li>Won the FLAME Winter and Spring Hackathons</li><li>Math Olympiad winner 2024</li></ul></div>
+      <div class="box"><h3>Off the laptop</h3><ul><li>National level badminton player and university team captain</li><li>Taught English to children in my neighbourhood in India, for free</li><li>975 day Duolingo streak in Japanese</li></ul></div>
     </div>
   </section>
 
-  <footer>
-    <span>Satwik Kotta · Los Angeles</span>
-    <span>National level badminton player and university team captain · 975 day Duolingo streak in Japanese</span>
-  </footer>
-</div>
+  <section class="close" id="contact" aria-labelledby="close-h">
+    <h2 id="close-h">Hiring for Summer 2027? Let's talk.</h2>
+    <div class="cta">
+      <a class="btn" href="mailto:satwikkotta09@gmail.com">satwikkotta09@gmail.com</a>
+      <button class="btn ghost" id="copyMail" type="button">Copy email</button>
+      <a class="btn ghost" href="https://www.linkedin.com/in/satwik-kotta/" target="_blank" rel="noopener">LinkedIn</a>
+      <span class="phone">+1 (213) 284 9901</span>
+    </div>
+  </section>
+
+  <footer><span>Satwik Kotta, Los Angeles. Open to relocate.</span><span>Almost every number on this page links to a dashboard or code where you can check it.</span></footer>
+</main>
 
 <script>
 const GH = "https://github.com/satwik-kotta/";
 const IO = "https://satwik-kotta.github.io/";
+// roles: ds data science, de data engineering, an analytics, ai AI and agents, biz business and product
 const projects = [
-  { theme: "ai", tag: "Agentic AI", when: "Apr 2026", title: "Academic Assistant",
+  { id: "disabled-in-ci", roles: ["de", "ds"], tag: "Developer productivity", when: "Dec 2026", title: "Disabled in CI",
+    q: "How long do PyTorch's flaky tests stay switched off, and does turning one back on mean it was fixed?",
+    num: "20%", what: "of re-enabled PyTorch tests are disabled again within 90 days",
+    pts: ["Rebuilt 4 years of CI history from 3,824 git snapshots of the bot's disabled test list, 4,792 episodes over 3,683 tests", "Half of flaky tests return within 14.5 days, but 13% are still off after three months (Kaplan Meier)", "18% of re-enables land at exactly 14 days, which points at a timed check rather than a fix", "10% of test classes hold 54% of the lost coverage, ranked as a fix first list"],
+    miss: "The source has no snapshots between September 2023 and January 2026, so the two periods are analysed separately and nothing is estimated for the gap.",
+    stack: ["Python", "pandas", "Git", "Survival analysis", "pytest"], links: [["Live page", IO + "disabled-in-ci/"], ["Code", GH + "disabled-in-ci"]],
+    finding: ["14.5 days", "is how long half of PyTorch's flaky tests stay switched off"] },
+  { id: "same-crash", roles: ["ds", "an"], tag: "Autonomous vehicles", when: "Dec 2026", title: "Same Crash, Three Stories",
+    q: "When two companies file a federal report on the same robotaxi crash, do their accounts match?",
+    num: "41.6%", what: "of jointly reported crashes have one company leave the design domain question blank or redacted",
+    pts: ["Linked 742 NHTSA reports covering 363 crashes filed by two or more companies", "Structured fields almost never conflict, at most 1.1% of crashes for any field, and all 23 conflicts are listed", "In 161 crashes only the operating company gives a readable account, including every Cruise and GM pair", "Joint reporting fell from 363 crashes to 1 after NHTSA's June 2025 rule change"],
+    miss: "Dates are month level and no report has a usable location, so crashes cannot be matched to police or news records.",
+    stack: ["Python", "pandas", "pytest", "Checksummed data"], links: [["Live page", IO + "same-crash-three-stories/"], ["Code", GH + "same-crash-three-stories"]],
+    finding: ["41.6%", "of robotaxi crashes reported by two companies have one side stay silent on a key safety question"] },
+  { id: "marco-polo", roles: ["biz", "an", "de"], tag: "Geospatial, Vibathon winner", when: "2026", title: "Project Marco Polo",
+    q: "Where in California should a developer build homes next, and how exposed is that land to fire and flood?",
+    num: "1st", what: "place at the UCLA MSBA Vibathon, then presented at the DAMA LA conference",
+    pts: ["A map explorer that shows every building by the year it was built, with a time slider", "Predicts where to build next for each year using only the data known at that time, then shows what actually happened", "Wildfire history, CAL FIRE hazard zones, FEMA flood zones and utility easements feed a site score and area reports", "My part: feasibility and California regulation research, the flood risk layer, product direction, the area reports and the pitch"],
+    stack: ["Geospatial", "Python", "JavaScript", "Census and FEMA data"], links: [["Live map", "https://sreeharipa.github.io/marco-polo/"], ["Code", GH + "project-marco-polo"]] },
+  { id: "acad", roles: ["ai"], tag: "Agentic AI", when: "Apr 2026", title: "Academic Assistant",
     q: "Can an agent read a course, plan the work and change the plan when a student pushes back?",
     num: "285", what: "study tasks scheduled across 30 plans and synced to Google Calendar",
     pts: ["RAG over 230+ pages of course material indexed into 960+ vectors", "Revises plans from plain language feedback like too much workload"],
     miss: "I A/B tested a new retrieval chunk size on 350 randomized queries. It lost, so I kept the default.",
     stack: ["Python", "FastAPI", "Gemini", "FAISS", "RAG"], links: [["Code", GH + "AcadAssistant"]] },
-  { theme: "ai", tag: "Agentic AI", when: "2026", title: "Compliance Audit Agent",
+  { id: "compliance", roles: ["ai"], tag: "Agentic AI", when: "2026", title: "Compliance Audit Agent",
     q: "Can a team of agents audit a proposal against FDA rules without making up citations?",
     num: "0", what: "unverified citations shown. A plain code verifier removes any quote not found word for word in the rule",
     pts: ["Five agents, from clause extraction to retrieval to report, over 305 passages of 21 CFR", "Hybrid retrieval finds the governing section in the top 5 for 92% of test clauses"],
     miss: "Without an LLM key, the keyword baseline caught 14 of 20 violations. The LLM path is not measured yet.",
-    stack: ["Python", "LangChain", "FAISS", "BM25", "React"], links: [["Live demo", IO + "compliance-audit-agent/"], ["Code", GH + "compliance-audit-agent"]] },
-  { theme: "business", tag: "Retail pricing", when: "Nov 2026", title: "Do Grocery Deals Pay?",
+    stack: ["Python", "LangChain", "FAISS", "BM25", "React"], links: [["Live demo", IO + "compliance-audit-agent/"], ["Code", GH + "compliance-audit-agent"]],
+    finding: ["92%", "of test clauses get the right FDA rule in the top 5 from my agent"] },
+  { id: "promo", roles: ["an", "biz", "ds"], tag: "Retail pricing", when: "Nov 2026", title: "Do Grocery Deals Pay?",
     q: "Of 5,143 real grocery deals, how much was new demand, and how many made money?",
     num: "4%", what: "of deals made money at a 30% margin before vendor funding",
     pts: ["41% of units sold on deal would have sold at full price anyway, across 2,469 Kroger households", "Being in the weekly mailer added 46% more units on top of the price cut", "Deal buyers were 22% less likely to come back at full price"],
     miss: "No sales dip after deals and no fading during long ones, so two common promo rules did not hold here.",
-    stack: ["SQL", "DuckDB", "Python", "Poisson FE", "ECharts"], links: [["Dashboard", IO + "promo-incrementality/"], ["Code", GH + "promo-incrementality"]] },
-  { theme: "business", tag: "Market sizing", when: "Nov 2026", title: "Steam Game Market Sizing",
+    stack: ["SQL", "DuckDB", "Python", "Poisson FE", "ECharts"], links: [["Dashboard", IO + "promo-incrementality/"], ["Code", GH + "promo-incrementality"]],
+    finding: ["4%", "of 5,143 real grocery deals made money"] },
+  { id: "steam-market", roles: ["biz", "an"], tag: "Market sizing", when: "Nov 2026", title: "Steam Game Market Sizing",
     q: "Which Steam segment should a mid size studio build its next premium game for?",
     num: "$2.6B", what: "estimated gross revenue from the 9,533 paid games released on Steam in 2022",
     pts: ["The top 1% of games took 79% of it, and the median $15+ game netted about $32K", "Co op games reached $1M 2.4x as often as the average game, and the lead held for 2023 launches", "A $15+ co op game had a 24% chance of earning back a $1M budget, against 12% overall"],
     miss: "Games with all 20 player tags hit $1M about 10x as often as games with fewer, so counting every game would flatter niche segments. I only compare fully tagged games.",
     stack: ["SQL", "DuckDB", "Python", "ECharts"], links: [["Dashboard", IO + "game-market-sizing/"], ["Memo", IO + "game-market-sizing/memo.html"], ["Code", GH + "game-market-sizing"]] },
-  { theme: "exp", tag: "Experiments", when: "Oct 2026", title: "Content Experiment Audit",
+  { id: "headlines", roles: ["ds", "an"], tag: "Experimentation", when: "Oct 2026", title: "Content Experiment Audit",
     q: "Of 25K real headline A/B tests, how many winners were real?",
     num: "18%", what: "of declared winners held up once I used a corrected test",
     pts: ["426M impressions modeled in PostgreSQL, 7K tests dropped for broken randomization", "Naive tests called identical variants different 13% of the time instead of 5%", "On held out tests, numbers in a headline lifted clicks 6% and questions cut them 8%"],
-    stack: ["SQL", "PostgreSQL", "Python", "ECharts"], links: [["Dashboard", IO + "content-experiment-audit/dashboard/"], ["Code", GH + "content-experiment-audit"]] },
-  { theme: "exp", tag: "Product analytics", when: "Oct 2026", title: "Game Match and Session Analytics",
+    stack: ["SQL", "PostgreSQL", "Python", "ECharts"], links: [["Dashboard", IO + "content-experiment-audit/dashboard/"], ["Code", GH + "content-experiment-audit"]],
+    finding: ["18%", "of 25K headline A/B test winners held up under a corrected test"] },
+  { id: "lichess", roles: ["an", "ds"], tag: "Product analytics", when: "Oct 2026", title: "Game Match and Session Analytics",
     q: "Does losing a game make a player quit for the session?",
-    num: "−2.0", what: "points once each player is compared with themselves. The raw gap looked bigger",
+    num: "\u22122.0", what: "points once each player is compared with themselves. The raw gap looked bigger",
     pts: ["Sessionized 19K Lichess games with window functions and a 30 minute rule", "79% of 14K sessions were a single game"],
-    miss: "The confidence interval runs from −4.9 to +1.0, so there is no detectable effect. The dashboard says that plainly.",
+    miss: "The confidence interval runs from \u22124.9 to +1.0, so there is no detectable effect. The dashboard says that plainly.",
     stack: ["SQL", "PostgreSQL", "Python", "ECharts"], links: [["Dashboard", IO + "game-session-analytics/dashboard/"], ["Code", GH + "game-session-analytics"]] },
-  { theme: "data", tag: "Data engineering", when: "Oct 2026", title: "Event Warehouse",
+  { id: "warehouse", roles: ["de"], tag: "Data engineering", when: "Oct 2026", title: "Event Warehouse",
     q: "Can 13 GB of nested JSON become a warehouse people can query fast and trust?",
-    num: "175×", what: "faster on a season level query, from 67.6 s to 0.39 s, through partitioning",
+    num: "175\u00d7", what: "faster on a season level query, from 67.6 s to 0.39 s, through partitioning",
     pts: ["14.9M events turned into a Parquet star schema of 13 tables", "33 data quality checks, 274 orphan files quarantined, all 7,922 scores reconciled"],
-    stack: ["PySpark", "Parquet", "pytest", "Star schema"], links: [["Run report", IO + "event-warehouse-spark/"], ["Code", GH + "event-warehouse-spark"]] },
-  { theme: "forecast", tag: "Autonomous vehicles", when: "Nov 2026", title: "AV Fleet Safety Metrics",
+    stack: ["PySpark", "Parquet", "pytest", "Star schema"], links: [["Run report", IO + "event-warehouse-spark/"], ["Code", GH + "event-warehouse-spark"]],
+    finding: ["175\u00d7", "faster queries after I repartitioned a 13 GB event warehouse"] },
+  { id: "av-fleet", roles: ["ds", "de"], tag: "Autonomous vehicles", when: "Nov 2026", title: "AV Fleet Safety Metrics",
     q: "What can California's self driving filings, and 3.1M freeway trajectory records, honestly tell a safety team?",
     num: "0.72", what: "macro F1 of a disengagement cause classifier on companies it never saw, against 0.999 on a leaky random split",
     pts: ["Reconciled 28,518 disengagements with mileage for 35 companies across all 111 company years", "Zoox's 2023 rate of 178K miles per disengagement rests on 4 events, interval 69K to 652K", "Waymo's 2024 rise was real, while several other jumps were just new wording in the filings", "On US-101 trajectories, near misses per km rose 2.8x as traffic slowed, and 5% of lane changes were risky 78% of the time"],
     miss: "My cause labels come from rules with no hand labeled check yet, so the 0.72 measures how well the model generalizes the rules, not how often they are right.",
     stack: ["Python", "PySpark", "scikit-learn", "LightGBM", "FAISS", "ECharts"], links: [["Dashboard", IO + "av-fleet-safety-metrics/"], ["Memo", IO + "av-fleet-safety-metrics/memo.html"], ["Trajectories", IO + "av-fleet-safety-metrics/freeway.html"], ["Code", GH + "av-fleet-safety-metrics"]] },
-  { theme: "exp", tag: "Clinical trials", when: "Nov 2026", title: "Stroke Trial Reanalysis",
+  { id: "stroke", roles: ["ds"], tag: "Clinical trials", when: "Nov 2026", title: "Stroke Trial Reanalysis",
     q: "Does aspirin or heparin help after a stroke, once you check the result every way a statistician should?",
     num: "\u22121.5", what: "fewer patients dead or dependent per 100 on aspirin, adjusted for baseline prognosis (p = 0.016), in a 19,435 patient trial",
     pts: ["Reproduced the published 62.2% vs 63.5% from patient level data, then sharpened it with a standardized, bootstrapped estimate", "Heparin prevented recurrent strokes but caused as many bleeds, with harm rising steeply with dose", "Subgroups tested with Holm correction, missing outcomes with multiple imputation, survival with Kaplan Meier and Cox"],
     miss: "A 1990s trial, before thrombolysis and thrombectomy, and a third of patients had no CT scan before randomisation.",
     stack: ["R", "SAS", "survival", "mice", "ECharts"], links: [["Dashboard", IO + "stroke-trial-reanalysis/"], ["Report", IO + "stroke-trial-reanalysis/report.html"], ["Code", GH + "stroke-trial-reanalysis"]] },
-  { theme: "exp", tag: "Gaming", when: "Nov 2026", title: "Steam Player Pulse",
+  { id: "steam-pulse", roles: ["an", "ds"], tag: "Gaming", when: "Nov 2026", title: "Steam Player Pulse",
     q: "Across 1.9M Steam player counts, whose players are real people, what does a sale do, and what is behind sudden spikes?",
-    num: "18x", what: "more idle games among the 25 flattest daily player cycles than across all 1,807 established games",
-    pts: ["Fitted every game's daily cycle from samples at rotating hours: Bongo Cat and Banana barely move, Counter-Strike 2 swings 2.4x", "Steam Autumn Sale lifted players 28%, still 17% two weeks later; a discount on its own lifted them 56%", "55% of player spikes in paid games came with no price change, so updates and free weekends move players more than price"],
+    num: "18\u00d7", what: "more idle games among the 25 flattest daily player cycles than across all 1,807 established games",
+    pts: ["Fitted every game's daily cycle from samples at rotating hours: Bongo Cat and Banana barely move, Counter-Strike 2 swings 2.4x", "Steam Autumn Sale lifted players 28%, still 17% two weeks later. A discount on its own lifted them 56%", "55% of player spikes in paid games came with no price change, so updates and free weekends move players more than price"],
     miss: "Three months of data, and games choose whether to join a sale, so the comparison controls for level and calendar day, not why a game was discounted.",
     stack: ["DuckDB", "Python", "pyfixest", "scikit-learn", "ECharts"], links: [["Dashboard", IO + "steam-player-pulse/"], ["Memo", IO + "steam-player-pulse/memo.html"], ["Code", GH + "steam-player-pulse"]] },
-  { theme: "forecast", tag: "Revenue forecasting", when: "Nov 2026", title: "Stay Revenue Forecast & Variance Bridge",
+  { id: "hotel", roles: ["an", "ds", "biz"], tag: "Revenue forecasting", when: "Nov 2026", title: "Stay Revenue Forecast and Variance Bridge",
     q: "Why did each month's hotel revenue miss the forecast, and can that make the next forecast better?",
     num: "2.8%", what: "one month ahead revenue error on months the model never saw, down from 5.7% for the first version",
     pts: ["Rebuilt what was on the books on any past date from 118K real hotel bookings in SQL", "Every miss split exactly into cancellations, late booking volume and late booking price", "Late bookings paid more than plan in 12 of 13 months, and volume fell short when the hotels were full"],
     miss: "On the first day of the month the new version did worse than the old one (3.5% against 1.7%), so I only claim the gain for forecasts made earlier.",
     stack: ["SQL", "DuckDB", "Python", "ECharts"], links: [["Dashboard", IO + "stay-revenue-forecast/"], ["Readout", IO + "stay-revenue-forecast/memo.html"], ["Code", GH + "stay-revenue-forecast"]] },
-  { theme: "forecast", tag: "Sales forecasting", when: "Nov 2026", title: "Sales Pipeline & Revenue Forecast",
+  { id: "sales", roles: ["an", "biz", "ds"], tag: "Sales forecasting", when: "Nov 2026", title: "Sales Pipeline and Revenue Forecast",
     q: "How many sellers will the sales team sign next month, and what will they actually sell?",
     num: "25%", what: "monthly deal forecast error from the open pipeline, against 28% for last month's count and 45% for a 3 month average",
     pts: ["Lead score tested on later leads put 54% of wins in the top 30% of leads", "57% of new sellers sold nothing in 90 days and the top 10% made 81% of sales", "A capped average per deal cut the revenue forecast error from 69% to 17%"],
     miss: "My first 80% forecast range held the actual in only 2 of 6 months, so I report it as too narrow instead of hiding it.",
     stack: ["SQL", "DuckDB", "Python", "scikit-learn", "ECharts"], links: [["Dashboard", IO + "sales-pipeline-forecast/"], ["Memo", IO + "sales-pipeline-forecast/memo.html"], ["Code", GH + "sales-pipeline-forecast"]] },
-  { theme: "forecast", tag: "Forecasting", when: "2026", title: "Texas Grid Load Forecast",
+  { id: "grid", roles: ["ds", "de"], tag: "Forecasting", when: "2026", title: "Texas Grid Load Forecast",
     q: "How well can we forecast Texas demand, and what did Hurricane Harvey really do to it?",
     num: "3.14%", what: "hourly error with LightGBM, against 6.97% for the best simple baseline",
     pts: ["AWS pipeline on S3, Glue and Athena over 45K hours of load and weather data", "39% of Houston's 25% post Harvey drop was cooler weather, not lost demand"],
     miss: "My Transformer did not beat gradient boosting on hourly error. It did win on the daily peak.",
     stack: ["AWS", "Python", "LightGBM", "PyTorch"], links: [["Dashboard", IO + "grid-load-forecast/"], ["Code", GH + "grid-load-forecast"]] },
-  { theme: "forecast", tag: "Risk", when: "2026", title: "Chain Anomaly Tracing",
+  { id: "chain", roles: ["ds"], tag: "Financial crime", when: "2026", title: "Chain Anomaly Tracing",
     q: "Which Bitcoin transactions should a financial crime analyst look at first?",
     num: "499", what: "of the first 500 alerts were known illicit transactions",
     pts: ["203,769 transactions and their payment flows loaded into SQLite with graph features", "The top 25 payment clusters hold 2.5% of transactions and 24% of known illicit activity"],
     miss: "After a dark market closed, catch rate fell from 86% to 2%. The graph neural network also lost to gradient boosting.",
-    stack: ["SQL", "SQLite", "LightGBM", "GCN"], links: [["Dashboard", IO + "chain-anomaly-tracing/"], ["Code", GH + "chain-anomaly-tracing"]] },
-  { theme: "forecast", tag: "Manufacturing", when: "2026", title: "Fab Yield Risk",
+    stack: ["SQL", "SQLite", "LightGBM", "GCN"], links: [["Dashboard", IO + "chain-anomaly-tracing/"], ["Code", GH + "chain-anomaly-tracing"]],
+    finding: ["499 of 500", "first alerts from my Bitcoin model were known illicit transactions"] },
+  { id: "fab", roles: ["ds", "de"], tag: "Manufacturing", when: "2026", title: "Fab Yield Risk",
     q: "Which wafer sensors actually move yield, and which only look like they do?",
-    num: "16 → 1", what: "sensors flagged by correlation, and the one that survived adjustment",
+    num: "16 \u2192 1", what: "sensors flagged by correlation, and the one that survived adjustment",
     pts: ["924,530 sensor readings streamed into PostgreSQL across 1,567 wafer runs", "High risk runs failed at twice the line average"],
     miss: "Ranking runs by risk only worked weakly, with an AUC of 0.64. Placebo runs flagged 0 sensors, so the method does not invent findings.",
-    stack: ["PostgreSQL", "Python", "ECharts", "Causal inference"], links: [["Dashboard", IO + "fab-yield-risk/"], ["Code", GH + "fab-yield-risk"]] },
-  { theme: "business", tag: "Cost and pricing", when: "2026", title: "Battery Cell Cost Tracker",
+    stack: ["PostgreSQL", "Python", "Tableau", "Causal inference"], links: [["Dashboard", IO + "fab-yield-risk/"], ["Tableau", "https://public.tableau.com/views/Yieldtrend/FabYieldRiskMonitor"], ["Code", GH + "fab-yield-risk"]] },
+  { id: "battery", roles: ["biz", "an"], tag: "Cost and pricing", when: "2026", title: "Battery Cell Cost Tracker",
     q: "What should an EV battery cell cost this month, and why did it move?",
     num: "$68.3", what: "per kWh for an NMC 811 cell, rebuilt monthly from six IMF metal prices",
     pts: ["Lithium explains $6.6 of the $11.4 a year rise for NMC 811", "Sodium ion matches LFP on cost when lithium carbonate falls to $13,961 a tonne", "Cost exposure rolled up by automaker from 2025 US sales"],
     stack: ["Python", "Linear programming", "Monte Carlo", "GitHub Actions"], links: [["Code", GH + "battery-cost-tracker"]] },
-  { theme: "ai", tag: "EdTech", when: "2026", title: "Adaptive Learning Bandit",
+  { id: "bandit", roles: ["ai", "ds"], tag: "EdTech", when: "2026", title: "Adaptive Learning Bandit",
     q: "Can a tutor that only sees right and wrong answers pick better next questions than a textbook?",
     num: "+4.6", what: "points of mastery over a fixed textbook sequence across 2,000 simulated students",
     pts: ["Slowest third of learners gained the most, 0.30 against 0.17", "Settings tuned on one group of students and tested on a fresh one"],
     miss: "Untuned, the bandit lost to the textbook. It also hurts fast learners. Everything here is simulation.",
     stack: ["Python", "Bandits", "Simulation"], links: [["Dashboard", IO + "adaptive-learning-bandit/"], ["Code", GH + "adaptive-learning-bandit"]] },
-  { theme: "business", tag: "Research", when: "2026", title: "CBDC Sentiment Paper",
+  { id: "cbdc", roles: ["ai", "ds"], tag: "Research, NLP", when: "2026", title: "CBDC Sentiment Paper",
     q: "How did the public react when countries launched central bank digital currencies?",
     num: "5", what: "countries studied, China, USA, India, Nigeria and Jamaica, using a hand labeled sentiment dataset",
-    pts: ["Paper accepted at the 2026 WPI FLAME FinTech Conference"],
+    pts: ["Paper accepted at the 2026 WPI FLAME FinTech Conference", "My thesis on it won the IIM Ahmedabad Analytics for Impact Award and the Anna University Best Predictive Modelling Award"],
     stack: ["NLP", "BERT", "Python"], links: [["Code", GH + "DTSC484-Project-CBDC-Satwik-Kotta"]] },
-  { theme: "business", tag: "Go to market", when: "2024 to now", title: "Gym Coupon Campaign",
+  { id: "gym", roles: ["biz"], tag: "Go to market", when: "2024 to now", title: "Gym Coupon Campaign",
     q: "How do you get new customers into a small restaurant without an ad budget?",
     num: "83%", what: "of coupons came back as sales after sampling at 80+ gyms",
     pts: ["Free food samples plus coupons with a short redemption window", "Part of growing the restaurant from 6 to 38 staff"],
     stack: ["Field marketing", "Pricing"], links: [] }
 ];
-const themes = [["all", "All work"], ["ai", "Agentic AI"], ["exp", "Experiments and product"], ["data", "Data engineering"], ["forecast", "Forecasting and risk"], ["business", "Business"]];
+const lenses = [["all", "Any role"], ["ds", "Data science"], ["de", "Data engineering"], ["an", "Analytics"], ["ai", "AI and agents"], ["biz", "Business and product"]];
+const featuredIds = ["disabled-in-ci", "same-crash", "marco-polo"];
+const findingIds = ["disabled-in-ci", "same-crash", "headlines", "promo", "warehouse", "chain"];
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const grid = document.getElementById("grid");
-const filters = document.getElementById("filters");
+const byId = Object.fromEntries(projects.map(p => [p.id, p]));
+const links = p => p.links.length
+  ? p.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")
+  : `<span class="none">No public link, this one is my own business</span>`;
 
-function card(p) {
-  const links = p.links.length
-    ? p.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")
-    : `<span class="none">No public link</span>`;
-  return `<article class="card" data-group="${p.theme}">
-    <div class="top"><span class="tag">${esc(p.tag)}</span><span class="when">${esc(p.when)}</span></div>
-    <h3>${esc(p.title)}</h3>
-    <p class="q">${esc(p.q)}</p>
-    <div class="figure"><span class="num">${esc(p.num)}</span><span class="what">${esc(p.what)}</span></div>
-    <ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    ${p.miss ? `<div class="miss"><b>What did not work.</b> ${esc(p.miss)}</div>` : ""}
-    <div class="stack">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-    <div class="links">${links}</div>
+// Hero findings sheet
+document.getElementById("findings").innerHTML = findingIds.map(id => {
+  const p = byId[id], [n, t] = p.finding;
+  return `<a class="finding" href="#p-${id}" data-open="${id}"><span class="n"><span class="hl">${esc(n)}</span></span><span class="t">${esc(t)}<small>${esc(p.title)}</small></span></a>`;
+}).join("");
+
+// Featured
+document.getElementById("featuredList").innerHTML = featuredIds.map((id, i) => {
+  const p = byId[id];
+  const kicker = `<div class="kicker"><span>${esc(p.tag)}</span>${id === "marco-polo" ? `<span class="badge">Winner</span>` : `<span>${esc(p.when)}</span>`}</div>`;
+  const head = `<h3>${esc(p.title)}</h3><p class="q">${esc(p.q)}</p><p class="bign"><span class="hl">${esc(p.num)}</span></p><p class="bigw">${esc(p.what)}</p>`;
+  if (i === 0) return `<article class="feat big">
+    <div class="col">${kicker}${head}<div class="links">${links(p)}</div></div>
+    <div class="col"><ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${p.miss ? `<p class="miss"><b>What did not work.</b> ${esc(p.miss)}</p>` : ""}</div>
   </article>`;
-}
+  return `<article class="feat small">${kicker}${head}<div class="links">${links(p)}</div></article>`;
+}).join("");
 
-let current = "all";
-try { current = localStorage.getItem("sk-filter") || "all"; } catch (e) {}
-if (!themes.some(t => t[0] === current)) current = "all";
+// Index with lens
+const index = document.getElementById("index"), seg = document.getElementById("seg");
+let lens = "all";
+try { lens = localStorage.getItem("sk-lens") || "all"; } catch (e) {}
+if (!lenses.some(l => l[0] === lens)) lens = "all";
+const open = new Set();
+
+function row(p, match) {
+  const isOpen = open.has(p.id);
+  return `<li class="p${match ? "" : " dim"}" id="p-${p.id}">
+    <button type="button" aria-expanded="${isOpen}" aria-controls="b-${p.id}" data-id="${p.id}">
+      <span><span class="ttl">${esc(p.title)}</span><span class="meta">${esc(p.tag)}, ${esc(p.when)}. ${esc(p.q)}</span></span>
+      <span class="num">${esc(p.num)}</span>
+      <span class="chev" aria-hidden="true">+</span>
+    </button>
+    <div class="body" id="b-${p.id}" ${isOpen ? "" : "hidden"}>
+      <div>
+        <p class="what"><span class="hl">${esc(p.num)}</span> ${esc(p.what)}</p>
+        <ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      </div>
+      <div>
+        ${p.miss ? `<p class="miss"><b>What did not work.</b> ${esc(p.miss)}</p>` : ""}
+        <div class="stack">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
+        <div class="links">${links(p)}</div>
+      </div>
+    </div>
+  </li>`;
+}
 
 function render() {
-  const list = current === "all" ? projects : projects.filter(p => p.theme === current);
-  grid.innerHTML = list.map(card).join("");
-  filters.innerHTML = themes.map(([k, label]) => {
-    const n = k === "all" ? projects.length : projects.filter(p => p.theme === k).length;
-    return `<button class="chip" type="button" id="f-${k}" data-k="${k}" aria-pressed="${k === current}">${esc(label)}<span class="n">${n}</span></button>`;
-  }).join("");
+  const match = p => lens === "all" || p.roles.includes(lens);
+  const list = [...projects].sort((a, b) => {
+    if (lens === "all") return 0;
+    const ra = a.roles.indexOf(lens), rb = b.roles.indexOf(lens);
+    return (ra < 0 ? 9 : ra) - (rb < 0 ? 9 : rb);
+  });
+  index.innerHTML = list.map(p => row(p, match(p))).join("");
+  seg.innerHTML = lenses.map(([k, label]) => `<button type="button" data-k="${k}" aria-pressed="${k === lens}">${esc(label)}</button>`).join("");
+  const n = projects.filter(match).length;
+  document.getElementById("count").textContent = lens === "all"
+    ? `${projects.length} projects, newest original work first.`
+    : `${n} of ${projects.length} projects fit ${lenses.find(l => l[0] === lens)[1].toLowerCase()} roles. They are at the top, the rest are faded below.`;
 }
-filters.addEventListener("click", e => {
-  const b = e.target.closest("button[data-k]");
-  if (!b) return;
-  current = b.dataset.k;
-  try { localStorage.setItem("sk-filter", current); } catch (e) {}
+seg.addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  lens = b.dataset.k;
+  try { localStorage.setItem("sk-lens", lens); } catch (e) {}
   render();
+});
+index.addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  const id = b.dataset.id, body = document.getElementById("b-" + id), was = b.getAttribute("aria-expanded") === "true";
+  b.setAttribute("aria-expanded", String(!was)); body.hidden = was;
+  was ? open.delete(id) : open.add(id);
+});
+document.getElementById("missToggle").addEventListener("change", e => {
+  document.body.classList.toggle("hide-miss", !e.target.checked);
+});
+// Clicking a hero finding opens that project in the list
+document.getElementById("findings").addEventListener("click", e => {
+  const a = e.target.closest("a[data-open]"); if (!a) return;
+  open.add(a.dataset.open); lens = "all"; render();
 });
 render();
 
 document.getElementById("copyMail").addEventListener("click", e => {
-  const btn = e.currentTarget, text = "satwikkotta09@gmail.com";
-  const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy email", 1600); };
-  try {
-    navigator.clipboard.writeText(text).then(done, () => {
-      const r = document.createRange(); r.selectNodeContents(document.getElementById("mail"));
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press copy";
-    });
-  } catch (err) {
-    const r = document.createRange(); r.selectNodeContents(document.getElementById("mail"));
-    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  }
+  const btn = e.currentTarget;
+  const done = t => { btn.textContent = t; setTimeout(() => btn.textContent = "Copy email", 1800); };
+  try { navigator.clipboard.writeText("satwikkotta09@gmail.com").then(() => done("Copied"), () => done("Copy blocked, use the address")); }
+  catch (err) { done("Copy blocked, use the address"); }
 });
 </script>
-
 </body>
 </html>
