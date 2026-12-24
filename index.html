@@ -416,6 +416,13 @@ footer { padding-block: 60px 40px; color: var(--fg-2); font-size: 14px; display:
 const GH = "https://github.com/satwik-kotta/";
 const IO = "https://satwik-kotta.github.io/";
 const projects = [
+  { id: "patch-gap", roles: ["ds", "de", "an"], tag: "Security, open source", when: "Dec 2026", title: "The Patch Gap",
+    q: "How long do open source security fixes sit in public before scanners can warn anyone, and can a model spot them first?",
+    num: "48%", what: "of 12,361 PyPI and npm security fixes were public at least a week before the advisory that scanners read",
+    pts: ["Matched GitHub reviewed advisories to the registry upload time of every fixed version, across 3,396 packages", "1,845 critical or high fixes sat unannounced for over a month, and only 18% were disclosed the same day as the fix", "A gradient boosting model on 185K releases, using only registry signals, scored AUC 0.88 on 2024 to 2026 releases", "Its top 5% of flags were real security fixes 8.5x as often as chance, a median 13 days before the advisory"],
+    miss: "A model that predicted each fix's delay from the package's own history barely beat chance (AUC 0.56), so I switched to detecting the security release itself.",
+    stack: ["Python", "pandas", "scikit-learn", "Registry APIs", "pytest"], links: [["Live page", IO + "patch-gap/"], ["Code", GH + "patch-gap"]],
+    finding: ["48%", "of open source security fixes were public a week before any scanner could warn you"] },
   { id: "disabled-in-ci", roles: ["de", "ds"], tag: "Developer productivity", when: "Dec 2026", title: "Disabled in CI",
     q: "How long do PyTorch's flaky tests stay switched off, and does turning one back on mean it was fixed?",
     num: "20%", what: "of re-enabled PyTorch tests are disabled again within 90 days",
